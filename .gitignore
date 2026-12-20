@@ -1,0 +1,22 @@
+# Local environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime data (created and seeded on boot)
+app/db/*.db
+app/db/*.db-journal
+app/db/*.db-wal
+uploads/*
+!uploads/.gitkeep
+
+# Pipeline metadata (never shipped to customers)
+.cenius/
+
+# OS noise
+.DS_Store
