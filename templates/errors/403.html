@@ -1,0 +1,21 @@
+{% extends "base_error.html" %}
+{% block title %}Not allowed · Dyehouse{% endblock %}
+
+{% block content %}
+<section class="errorpage">
+  <p class="errorcode">403</p>
+  <h1>That is not yours to open</h1>
+  <p class="errorlead">
+    Your account is signed in, but this action belongs to another library. Dyehouse keeps every
+    recipe, swatch and photo private to the account that filed it &mdash; nothing here was changed.
+  </p>
+  <div class="empty-actions">
+    {% if user %}
+    <a class="btn btn--primary" href="/dashboard">Back to the dashboard</a>
+    <a class="btn btn--quiet" href="/recipes">My recipe library</a>
+    {% else %}
+    <a class="btn btn--primary" href="/login">Sign in</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

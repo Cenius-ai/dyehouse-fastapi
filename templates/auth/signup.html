@@ -1,0 +1,51 @@
+{% extends "base_auth.html" %}
+{% from "partials/field.html" import error, aria, hint %}
+{% block title %}Create account · Dyehouse{% endblock %}
+
+{% block content %}
+<h1 class="authcard-title">Create your account</h1>
+<p class="authcard-sub">One account keeps one private dye library: recipes, mordant maths and swatches.</p>
+
+<form method="post" action="/signup" class="form" data-busy="Creating account…">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="field">
+    <label for="display_name">Display name</label>
+    {{ hint('display_name', 'The name your records are filed under, for example “Rae at the dye shed”.') }}
+    <input id="display_name" name="display_name" type="text" value="{{ values.display_name }}"
+           autocomplete="name" required {{ aria(errors, 'display_name', hint=true) }}>
+    {{ error(errors, 'display_name') }}
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ values.email }}"
+           autocomplete="email" required {{ aria(errors, 'email') }}>
+    {{ error(errors, 'email') }}
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    {{ hint('password', 'At least 8 characters, up to 72. Stored as a salted bcrypt hash, never written to the log.') }}
+    <div class="inputgroup">
+      <input id="password" name="password" type="password" autocomplete="new-password" maxlength="72" required
+             required {{ aria(errors, 'password', hint=true) }}>
+      <button type="button" class="toggle" data-toggle-password="password" aria-pressed="false"
+              aria-controls="password">Show</button>
+    </div>
+    {{ error(errors, 'password') }}
+  </div>
+
+  <div class="field">
+    <label for="password_confirm">Confirm password</label>
+    <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password"
+           required {{ aria(errors, 'password_confirm') }}>
+    {{ error(errors, 'password_confirm') }}
+  </div>
+
+  <button type="submit" class="btn btn--primary btn--block">Create account</button>
+</form>
+
+<p class="formfoot">Already dyeing here? <a href="/login">Sign in</a></p>
+<p class="authnote">No email is sent from this install, so there is no verification step to wait for.</p>
+{% endblock %}

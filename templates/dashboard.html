@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Dashboard · Dyehouse{% endblock %}
+{% block list_label %}Recently filed{% endblock %}
+
+{% block listpane %}
+<div class="panehead">
+  <h2 class="panehead-title">Recently filed</h2>
+</div>
+
+{% if recent_recipes %}
+<h3 class="pane-subhead">Recipes</h3>
+<ul class="raillist">
+  {% for item in recent_recipes %}
+  <li>
+    <a class="railrow" href="/recipes/{{ item.id }}">
+      <span class="dot dot--{{ plant_slug(item.plant_source) }}" aria-hidden="true"></span>
+      <span class="railrow-main">
+        <span class="railrow-name">{{ item.name }}</span>
+        <span class="railrow-meta">{{ item.created_at|day }} · {{ item.plant_source }}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if newest_swatches %}
+<h3 class="pane-subhead">Swatches</h3>
+<ul class="railstrip">
+  {% for item in newest_swatches %}
+  <li>
+    <a class="striperow" href="/swatches/{{ item.id }}">
+      <img src="/uploads/{{ item.image_filename }}" alt="Swatch photo: {{ item.title }}"
+           width="46" height="46" loading="lazy" decoding="async">
+      <span class="railrow-main">
+        <span class="railrow-name">{{ item.title }}</span>
+        <span class="railrow-meta">{{ item.colour_name }}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if not recent_recipes and not newest_swatches %}
+<p class="pane-empty">Nothing filed yet. Your first recipe starts the shelf.</p>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">Dye library</p>
+    <h1>Welcome back, {{ user.display_name }}</h1>
+    <p class="pagehead-sub">
+      {{ counts.recipes }} recipes · {{ counts.swatches }} swatches ·
+      {{ fibre_total|number(0) }} g of fibre recorded across {{ plant_source_count }} plant source{{ '' if plant_source_count == 1 else 's' }}
+    </p>
+  </div>
+  <div class="pagehead-actions">
+    <a class="btn btn--primary" href="/recipes/new">{{ icon('plus', 16) }}<span>New recipe</span></a>
+    <a class="btn btn--quiet" href="/swatches/new">{{ icon('camera', 16) }}<span>New swatch</span></a>
+  </div>
+</header>
+
+{% if not counts.recipes and not counts.swatches %}
+<section class="empty state-card">
+  <h2>Your shelf is empty</h2>
+  <p>
+    Dyehouse keeps three things for you: the recipe you dyed with, the mordant that went into
+    the pot, and a photo of how the cloth came out. Start with a recipe.
+  </p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="/recipes/new">Add your first dye recipe</a>
+    <a class="btn btn--quiet" href="/swatches/new">Upload your first swatch</a>
+  </div>
+</section>
+{% else %}
+
+<section class="bento" aria-label="Library overview">
+  <article class="cell cell--anchor">
+    <h2 class="cell-title">Latest swatch</h2>
+    {% if newest_swatches %}
+    {% set latest = newest_swatches[0] %}
+    <a class="anchor-figure" href="/swatches/{{ latest.id }}">
+      <img src="/uploads/{{ latest.image_filename }}" alt="Dyed cloth: {{ latest.title }}"
+           width="480" height="360" decoding="async">
+    </a>
+    <p class="anchor-name">{{ latest.title }}</p>
+    <p class="anchor-meta">
+      {{ latest.colour_name }}{% if latest.colour_family %} · {{ latest.colour_family }}{% endif %}
+      {% if latest.dyed_on %} · dyed {{ latest.dyed_on|day }}{% endif %}
+    </p>
+    <p class="anchor-src">from <a href="/recipes/{{ latest.recipe_id }}">{{ latest.recipe.name }}</a></p>
+    {% else %}
+    <p class="empty-line">No swatches yet. <a href="/swatches/new">Upload the first photo</a>.</p>
+    {% endif %}
+  </article>
+
+  <article class="cell cell--stat">
+    <p class="stat-label">Recipes</p>
+    <p class="stat-value">{{ counts.recipes }}</p>
+    <p class="stat-foot"><a href="/recipes">Open the library</a></p>
+  </article>
+
+  <article class="cell cell--stat">
+    <p class="stat-label">Swatches</p>
+    <p class="stat-value">{{ counts.swatches }}</p>
+    <p class="stat-foot"><a href="/swatches">Browse the archive</a></p>
+  </article>
+
+  <article class="cell cell--stat">
+    <p class="stat-label">Fibre recorded</p>
+    <p class="stat-value">{{ fibre_total|number(0) }}<span class="stat-unit">g</span></p>
+    <p class="stat-foot">across {{ counts.recipes }} recipe{{ '' if counts.recipes == 1 else 's' }}</p>
+  </article>
+
+  <article class="cell cell--wide cell--hang">
+    <h2 class="cell-title">Plant sources in use</h2>
+    <ul class="hang hang--rows">
+      {% for row in breakdown %}
+      <li>
+        <span class="dot dot--{{ row.slug }}" aria-hidden="true"></span>
+        <span class="hang-body">
+          <strong>{{ row.name }}</strong>
+          <span>{{ row.count }} recipe{{ '' if row.count == 1 else 's' }} · typically {{ row.family }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="cell">
+    <h2 class="cell-title">Colour families</h2>
+    {% if colour_mix %}
+    {% set mix_max = colour_mix|map(attribute='count')|max %}
+    <ul class="meters">
+      {% for row in colour_mix %}
+      <li>
+        <span class="meter-name">{{ row.name }}</span>
+        <progress class="meter" value="{{ row.count }}" max="{{ mix_max }}">{{ row.count }} of {{ mix_max }}</progress>
+        <span class="meter-value">{{ row.count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-line">Colour families appear once you file a swatch.</p>
+    {% endif %}
+  </article>
+
+  <article class="cell cell--wide cell--hang">
+    <h2 class="cell-title">Latest recipes</h2>
+    <ul class="hang hang--rows">
+      {% for item in recent_recipes %}
+      <li>
+        <span class="dot dot--{{ plant_slug(item.plant_source) }}" aria-hidden="true"></span>
+        <span class="hang-body">
+          <a href="/recipes/{{ item.id }}">{{ item.name }}</a>
+          <span>{{ item.fibre_weight_g|number(0) }} g {{ item.fibre_type|lower }} · {{ item.mordant_ratio_pct|number(0) }}% mordant · filed {{ item.created_at|day }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="cell cell--hang">
+    <h2 class="cell-title">Quick actions</h2>
+    <ul class="hang hang--rows">
+      <li>
+        {{ icon('plus') }}
+        <span class="hang-body"><a href="/recipes/new">Add a recipe</a><span>Name, plant source, mordant ratio</span></span>
+      </li>
+      <li>
+        {{ icon('camera') }}
+        <span class="hang-body"><a href="/swatches/new">Upload a swatch</a><span>PNG or JPEG, up to {{ max_upload_mb }} MB</span></span>
+      </li>
+      <li>
+        {{ icon('book') }}
+        <span class="hang-body"><a href="/recipes">Recipe library</a><span>Filter by plant source</span></span>
+      </li>
+    </ul>
+  </article>
+</section>
+{% endif %}
+{% endblock %}

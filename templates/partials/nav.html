@@ -1,0 +1,52 @@
+{% from "partials/icons.html" import icon %}
+<aside class="rail">
+  <a class="brand" href="{{ '/dashboard' if user else '/login' }}">
+    <span class="brand-mark" aria-hidden="true">{{ icon('leaf', 22) }}</span>
+    <span class="brand-text">
+      <span class="brand-name">Dyehouse</span>
+      <span class="brand-sub">plant dye records</span>
+    </span>
+  </a>
+
+  {% if user %}
+  <nav class="railnav" aria-label="Primary">
+    <ul>
+      <li>
+        <a class="raillink" href="/dashboard" {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+          {{ icon('dashboard') }}<span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a class="raillink" href="/recipes" {% if active == 'recipes' %}aria-current="page"{% endif %}>
+          {{ icon('recipe') }}<span>Recipe library</span>
+        </a>
+      </li>
+      <li>
+        <a class="raillink" href="/swatches" {% if active == 'swatches' %}aria-current="page"{% endif %}>
+          {{ icon('swatch') }}<span>Colour archive</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="railcta">
+    <a class="btn btn--primary" href="/recipes/new">{{ icon('plus', 16) }}<span>New recipe</span></a>
+    <a class="btn btn--quiet" href="/swatches/new">{{ icon('camera', 16) }}<span>New swatch</span></a>
+  </div>
+
+  <div class="railaccount">
+    <p class="account-name">{{ user.display_name }}</p>
+    <p class="account-mail">{{ user.email }}</p>
+    {% if user.role == 'admin' %}<span class="pill pill--accent">demo dyer</span>{% endif %}
+    <form method="post" action="/logout" class="signout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn--link">{{ icon('logout', 16) }}<span>Sign out</span></button>
+    </form>
+  </div>
+  {% else %}
+  <div class="railcta">
+    <a class="btn btn--primary" href="/login">Sign in</a>
+    <a class="btn btn--quiet" href="/signup">Create account</a>
+  </div>
+  {% endif %}
+</aside>

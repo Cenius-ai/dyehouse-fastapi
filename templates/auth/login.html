@@ -1,0 +1,57 @@
+{% extends "base_auth.html" %}
+{% from "partials/field.html" import error, aria %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Sign in · Dyehouse{% endblock %}
+
+{% block content %}
+<h1 class="authcard-title">Sign in</h1>
+<p class="authcard-sub">Your recipes and swatches stay private to this account.</p>
+
+{% if notice %}<p class="notice">{{ icon('info', 16) }}<span>{{ notice }}</span></p>{% endif %}
+{% if errors.get('form') %}
+<p class="banner banner--error" role="alert">{{ errors.form }}</p>
+{% endif %}
+
+<form method="post" action="/login" class="form" data-busy="Signing in…">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next_path }}">
+
+  <div class="field">
+    <label for="email">Email or username</label>
+    <input id="email" name="email" type="text" value="{{ email }}" autocomplete="username"
+           required autofocus {{ aria(errors, 'email') }}>
+    {{ error(errors, 'email') }}
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <div class="inputgroup">
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+      <button type="button" class="toggle" data-toggle-password="password" aria-pressed="false"
+              aria-controls="password">Show</button>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+</form>
+
+<p class="formfoot">New to Dyehouse? <a href="/signup">Create an account</a></p>
+
+<section class="demo" aria-labelledby="demo-title">
+  <h2 class="demo-title" id="demo-title">Demo accounts</h2>
+  <p class="demo-cred">Demo: demo@dyehouse.test / dyehouse123</p>
+  <p class="demo-cred">Platform demo: cenius@cenius.ai / cenius</p>
+  <form method="post" action="/login" data-busy="Signing in…">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <input type="hidden" name="demo_email" value="demo@dyehouse.test">
+    <input type="hidden" name="demo_password" value="dyehouse123">
+    <button type="submit" class="btn btn--quiet btn--block">Sign in as the demo dyer</button>
+  </form>
+</section>
+
+<p class="authnote">
+  This install sends no email, so password reset is not available. Ask the owner of the
+  machine to reset the account if you are locked out.
+</p>
+{% endblock %}

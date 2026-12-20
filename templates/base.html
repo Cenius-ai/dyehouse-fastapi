@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dyehouse{% endblock %}</title>
+  <meta name="description" content="Dyehouse keeps natural dye recipes, mordant ratios and colour swatches in one private archive.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="app">
+    <a class="skip-link" href="#content">Skip to content</a>
+    {% include "partials/nav.html" %}
+
+    <section class="listpane" aria-label="{% block list_label %}Workspace list{% endblock %}">
+      {% block listpane %}{% endblock %}
+    </section>
+
+    <main class="mainpane" id="content" tabindex="-1">
+      {% if flash %}
+      <p class="flash flash--{{ flash.level }}" role="{{ 'alert' if flash.level != 'ok' else 'status' }}">
+        {{ flash.message }}
+      </p>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/js/forms.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

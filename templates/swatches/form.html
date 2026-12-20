@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "partials/field.html" import error, aria, hint %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ 'Edit swatch' if swatch else 'New swatch' }} · Dyehouse{% endblock %}
+{% block list_label %}My swatches{% endblock %}
+{% block listpane %}{% include "partials/swatch_rail.html" %}{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">
+      <a href="/swatches">Archive</a>
+      {%- if swatch %} / <a href="/swatches/{{ swatch.id }}">{{ swatch.title }}</a>{% endif %} / {{ 'Edit' if swatch else 'New' }}
+    </p>
+    <h1>{{ 'Edit “' ~ swatch.title ~ '”' if swatch else 'File a new swatch' }}</h1>
+    <p class="pagehead-sub">
+      One photo, one title, the colour it came out and the recipe it belongs to. Everything stays
+      private to your account.
+    </p>
+  </div>
+</header>
+
+{% if not recipes %}
+<section class="empty state-card">
+  <h2>Create a recipe first</h2>
+  <p>Every swatch is filed against the recipe that produced it, so Dyehouse can link the colour back
+    to the plant, the fibre and the mordant.</p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="/recipes/new">Add your first dye recipe</a>
+    <a class="btn btn--quiet" href="/recipes">Open the library</a>
+  </div>
+</section>
+{% else %}
+{% if errors.get('form') %}
+<p class="banner banner--error" role="alert">{{ errors.form }}</p>
+{% endif %}
+
+<form method="post"
+      action="{{ ('/swatches/' ~ swatch.id ~ '/edit') if swatch else '/swatches' }}"
+      enctype="multipart/form-data"
+      class="form form--wide"
+      data-busy="{{ 'Saving changes…' if swatch else 'Uploading…' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <fieldset class="fieldset">
+    <legend>Photo</legend>
+    {% if swatch %}
+    <div class="currentphoto">
+      <img src="/uploads/{{ swatch.image_filename }}" alt="Current photo: {{ swatch.title }}"
+           width="240" height="180" decoding="async">
+      <p class="currentphoto-meta">
+        {{ swatch.image_content_type }} · {{ (swatch.image_bytes / 1024)|round(0)|int }} KB
+      </p>
+    </div>
+    {% endif %}
+    <div class="field">
+      <label for="photo">{{ 'Replace photo (optional)' if swatch else 'Photo' }}</label>
+      {{ hint('photo', 'PNG or JPEG, up to ' ~ max_upload_mb ~ ' MB. Checked before it is stored.') }}
+      <input id="photo" name="photo" type="file" accept="image/png,image/jpeg"
+             {% if not swatch %}required{% endif %} {{ aria(errors, 'photo', hint=true) }}>
+      {{ error(errors, 'photo') }}
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend>The colour</legend>
+    <div class="grid2">
+      <div class="field field--span2">
+        <label for="title">Title</label>
+        {{ hint('title', 'For example “Madder, fourth simmer” or “Woad vat, third dip”.') }}
+        <input id="title" name="title" type="text" value="{{ values.title }}" maxlength="160"
+               required {{ aria(errors, 'title', hint=true) }}>
+        {{ error(errors, 'title') }}
+      </div>
+
+      <div class="field">
+        <label for="colour_name">Colour name</label>
+        {{ hint('colour_name', 'What you would call the colour out loud, for example “brick red”.') }}
+        <input id="colour_name" name="colour_name" type="text" value="{{ values.colour_name }}"
+               maxlength="120" {{ aria(errors, 'colour_name', hint=true) }}>
+        {{ error(errors, 'colour_name') }}
+      </div>
+
+      <div class="field">
+        <label for="colour_family">Colour family</label>
+        <select id="colour_family" name="colour_family" {{ aria(errors, 'colour_family') }}>
+          <option value="">No family chosen</option>
+          {% for family in colour_families %}
+          <option value="{{ family }}" {% if values.colour_family == family %}selected{% endif %}>{{ family }}</option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'colour_family') }}
+      </div>
+
+      <div class="field">
+        <label for="dyed_on">Date dyed</label>
+        <input id="dyed_on" name="dyed_on" type="date" value="{{ values.dyed_on }}" {{ aria(errors, 'dyed_on') }}>
+        {{ error(errors, 'dyed_on') }}
+      </div>
+
+      <div class="field">
+        <label for="recipe_id">Recipe</label>
+        {{ hint('recipe_id', 'Only your own recipes can be linked.') }}
+        <select id="recipe_id" name="recipe_id" required {{ aria(errors, 'recipe_id', hint=true) }}>
+          <option value="">Choose one of your recipes…</option>
+          {% for item in recipes %}
+          <option value="{{ item.id }}"
+            {% if (swatch and swatch.recipe_id == item.id) or (not swatch and selected_recipe_id == item.id) %}selected{% endif %}>
+            {{ item.name }} — {{ item.plant_source }}
+          </option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'recipe_id') }}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes">Notes</label>
+      {{ hint('notes', 'Dips, rinse, what you would change next time.') }}
+      <textarea id="notes" name="notes" rows="4" maxlength="4000" {{ aria(errors, 'notes', hint=true) }}>{{ values.notes }}</textarea>
+      {{ error(errors, 'notes') }}
+    </div>
+  </fieldset>
+
+  <div class="formactions">
+    <button type="submit" class="btn btn--primary">
+      {{ 'Save changes' if swatch else 'File this swatch' }}
+    </button>
+    <a class="btn btn--quiet" href="{{ ('/swatches/' ~ swatch.id) if swatch else '/swatches' }}">Cancel</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

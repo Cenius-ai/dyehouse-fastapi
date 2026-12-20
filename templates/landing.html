@@ -1,0 +1,34 @@
+{% extends "base_auth.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Dyehouse — keep the dye pot honest{% endblock %}
+
+{% block content %}
+<h1 class="authcard-title">Dyehouse</h1>
+<p class="authcard-sub">
+  Private records of natural dye work: the plant, the fibre weight, the mordant and the colour
+  that came out — kept in one account so the next batch repeats.
+</p>
+
+<div class="empty-actions">
+  <a class="btn btn--primary" href="/login">Sign in</a>
+  <a class="btn btn--quiet" href="/signup">Create an account</a>
+</div>
+
+<section class="demo" aria-labelledby="landing-demo-title">
+  <h2 class="demo-title" id="landing-demo-title">Demo access</h2>
+  <p class="demo-cred">Demo: demo@dyehouse.test / dyehouse123</p>
+  <p class="demo-cred">Platform demo: cenius@cenius.ai / cenius</p>
+  <form method="post" action="/login" data-busy="Signing in…">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="/dashboard">
+    <input type="hidden" name="demo_email" value="demo@dyehouse.test">
+    <input type="hidden" name="demo_password" value="dyehouse123">
+    <button type="submit" class="btn btn--quiet btn--block">Sign in as the demo dyer</button>
+  </form>
+</section>
+
+<p class="authnote">
+  Both demo accounts already hold a full library — eight recipes across eight plant sources and
+  six swatches with photos — so every screen has real content the moment you sign in.
+</p>
+{% endblock %}

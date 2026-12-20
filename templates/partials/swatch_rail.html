@@ -1,0 +1,29 @@
+{% from "partials/icons.html" import icon %}
+<div class="panehead">
+  <h2 class="panehead-title">Colour archive</h2>
+  <span class="panehead-count">{{ rail_swatches|length }}</span>
+</div>
+
+{% if rail_swatches %}
+<ul class="railstrip">
+  {% for item in rail_swatches %}
+  <li>
+    <a class="striperow{% if current_id == item.id %} is-current{% endif %}"
+       href="/swatches/{{ item.id }}"{% if current_id == item.id %} aria-current="true"{% endif %}>
+      <img src="/uploads/{{ item.image_filename }}" alt="Swatch photo: {{ item.title }}"
+           width="46" height="46" loading="lazy" decoding="async">
+      <span class="railrow-main">
+        <span class="railrow-name">{{ item.title }}</span>
+        <span class="railrow-meta">{{ item.colour_name }}{% if item.colour_family %} · {{ item.colour_family }}{% endif %}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="pane-empty">No swatches filed yet. <a href="/swatches/new">Upload the first photo</a>.</p>
+{% endif %}
+
+<p class="panefoot">
+  <a class="linklink" href="/swatches">Full archive <span class="linklink-icon">{{ icon('arrow-right', 14) }}</span></a>
+</p>

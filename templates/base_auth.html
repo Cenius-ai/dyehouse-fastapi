@@ -1,0 +1,53 @@
+{# Signed-out shell: brand pitch on the left, the form card on the right. #}
+{% from "partials/icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dyehouse{% endblock %}</title>
+  <meta name="description" content="Dyehouse keeps natural dye recipes, mordant ratios and colour swatches in one private archive.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="authbody">
+  <div class="authshell">
+    <section class="authpitch">
+      <a class="brand" href="/login">
+        <span class="brand-mark" aria-hidden="true">{{ icon('leaf', 22) }}</span>
+        <span class="brand-text">
+          <span class="brand-name">Dyehouse</span>
+          <span class="brand-sub">plant dye records</span>
+        </span>
+      </a>
+      <h2 class="authpitch-title">Keep the dye pot honest.</h2>
+      <p class="authpitch-lead">
+        Dyehouse records what went into the bath, what the fibre weighed and what colour came
+        out &mdash; so the next batch repeats instead of surprising you.
+      </p>
+      <ul class="hang hang--features">
+        <li>
+          {{ icon('recipe') }}
+          <span class="hang-body"><strong>Recipes filed by plant source</strong>
+          Twelve sources in the vocabulary, from madder root to onion skin.</span>
+        </li>
+        <li>
+          {{ icon('scales') }}
+          <span class="hang-body"><strong>Mordant worked out from fibre weight</strong>
+          Type a weight and the grams of mordant appear as you type.</span>
+        </li>
+        <li>
+          {{ icon('swatch') }}
+          <span class="hang-body"><strong>A colour archive with photos</strong>
+          Every swatch keeps its photo, its colour family and the recipe behind it.</span>
+        </li>
+      </ul>
+    </section>
+
+    <main class="authcard" id="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/js/forms.js" defer></script>
+</body>
+</html>

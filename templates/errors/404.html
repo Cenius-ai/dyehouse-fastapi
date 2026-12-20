@@ -1,0 +1,21 @@
+{% extends "base_error.html" %}
+{% block title %}Page not found · Dyehouse{% endblock %}
+
+{% block content %}
+<section class="errorpage">
+  <p class="errorcode">404</p>
+  <h1>That page is not in the dye shed</h1>
+  <p class="errorlead">
+    The address you followed does not match anything in Dyehouse. Recipes, swatches and photos are
+    all reached from the library and the archive.
+  </p>
+  <div class="empty-actions">
+    {% if user %}
+    <a class="btn btn--primary" href="/dashboard">Back to the dashboard</a>
+    <a class="btn btn--quiet" href="/recipes">Recipe library</a>
+    {% else %}
+    <a class="btn btn--primary" href="/login">Sign in</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

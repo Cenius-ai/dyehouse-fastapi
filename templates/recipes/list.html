@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Recipe library · Dyehouse{% endblock %}
+{% block list_label %}My recipes{% endblock %}
+{% block listpane %}{% include "partials/recipe_rail.html" %}{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">Dyehouse / Library</p>
+    <h1>Recipe library</h1>
+    <p class="pagehead-sub">
+      {{ total }} recipe{{ '' if total == 1 else 's' }}
+      {%- if plant_filter %} · filtered to {{ plant_filter }}{% endif %}
+      {%- if total > recipes|length %} · showing the first {{ recipes|length }}{% endif %}
+    </p>
+  </div>
+  <div class="pagehead-actions">
+    <a class="btn btn--primary" href="/recipes/new">{{ icon('plus', 16) }}<span>Add recipe</span></a>
+  </div>
+</header>
+
+<form class="toolbar" method="get" action="/recipes">
+  <div class="toolbar-field">
+    <label for="plant_source">Plant source</label>
+    <select id="plant_source" name="plant_source">
+      <option value="">All plant sources</option>
+      {% for source in plant_sources %}
+      <option value="{{ source.name }}" {% if plant_filter == source.name %}selected{% endif %}>
+        {{ source.name }} ({{ source.family }})
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="toolbar-field">
+    <label for="sort">Sort</label>
+    <select id="sort" name="sort">
+      {% for key, label in recipe_sorts.items() %}
+      <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn--secondary" type="submit">{{ icon('filter', 16) }}<span>Apply</span></button>
+  {% if plant_filter %}<a class="btn btn--link" href="/recipes">Clear filter</a>{% endif %}
+</form>
+
+{% if recipes %}
+<div class="tablewrap">
+  <table class="dense">
+    <caption class="sr-only">Recipes in your library</caption>
+    <thead>
+      <tr>
+        <th scope="col">Recipe</th>
+        <th scope="col">Plant source</th>
+        <th scope="col">Fibre</th>
+        <th scope="col" class="num">Weight</th>
+        <th scope="col">Mordant</th>
+        <th scope="col" class="num">Ratio</th>
+        <th scope="col" class="num">Swatches</th>
+        <th scope="col">Filed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in recipes %}
+      <tr>
+        <th scope="row" data-label="Recipe"><a href="/recipes/{{ item.id }}">{{ item.name }}</a></th>
+        <td data-label="Plant source">
+          <span class="dot dot--{{ plant_slug(item.plant_source) }}" aria-hidden="true"></span>{{ item.plant_source }}
+        </td>
+        <td data-label="Fibre">{{ item.fibre_type }}</td>
+        <td data-label="Weight" class="num">{{ item.fibre_weight_g|number(0) }} g</td>
+        <td data-label="Mordant">{{ item.mordant_type }}</td>
+        <td data-label="Ratio" class="num">{{ item.mordant_ratio_pct|number(1) }}%</td>
+        <td data-label="Swatches" class="num">{{ swatch_counts.get(item.id, 0) }}</td>
+        <td data-label="Filed">{{ item.created_at|day }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif plant_filter %}
+<section class="empty state-card">
+  <h2>No recipes for that plant source</h2>
+  <p>Nothing on your shelf uses <strong>{{ plant_filter }}</strong> yet. Clear the filter to see all
+    {{ total }} recipes, or record the first one.</p>
+  <div class="empty-actions">
+    <a class="btn btn--quiet" href="/recipes">Clear filter</a>
+    <a class="btn btn--primary" href="/recipes/new">Add a recipe</a>
+  </div>
+</section>
+{% else %}
+<section class="empty state-card">
+  <h2>No recipes yet</h2>
+  <p>Record the plant, the fibre weight, the mordant and how long the bath ran. Everything else in
+    Dyehouse &mdash; the mordant calculator and every swatch &mdash; hangs off a recipe.</p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="/recipes/new">Add your first dye recipe</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

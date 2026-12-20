@@ -1,0 +1,21 @@
+{% extends "base_error.html" %}
+{% block title %}Request not completed · Dyehouse{% endblock %}
+
+{% block content %}
+<section class="errorpage">
+  <p class="errorcode">400</p>
+  <h1>That request did not go through</h1>
+  <p class="errorlead">
+    {{ message or "Your session expired - please try again." }}
+    Nothing was saved: no record was written and no file was stored.
+  </p>
+  <div class="empty-actions">
+    {% if user %}
+    <a class="btn btn--primary" href="{{ back_url if back_url and back_url.startswith('/') else '/dashboard' }}">Back to where I was</a>
+    <a class="btn btn--quiet" href="/dashboard">Dashboard</a>
+    {% else %}
+    <a class="btn btn--primary" href="/login">Sign in again</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

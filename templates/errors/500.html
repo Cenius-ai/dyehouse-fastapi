@@ -1,0 +1,17 @@
+{% extends "base_error.html" %}
+{% block title %}Something went wrong · Dyehouse{% endblock %}
+
+{% block content %}
+<section class="errorpage">
+  <p class="errorcode">500</p>
+  <h1>The dye pot boiled over</h1>
+  <p class="errorlead">
+    Something failed on the server while building this page. The error has been written to the
+    server log with its full trace. Nothing you had saved was lost.
+  </p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="{{ request.url.path }}">Try this page again</a>
+    <a class="btn btn--quiet" href="{{ '/dashboard' if user else '/login' }}">{{ 'Dashboard' if user else 'Sign in' }}</a>
+  </div>
+</section>
+{% endblock %}

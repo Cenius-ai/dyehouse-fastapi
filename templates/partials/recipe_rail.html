@@ -1,0 +1,28 @@
+{% from "partials/icons.html" import icon %}
+<div class="panehead">
+  <h2 class="panehead-title">My recipes</h2>
+  <span class="panehead-count">{{ rail_recipes|length }}</span>
+</div>
+
+{% if rail_recipes %}
+<ul class="raillist">
+  {% for item in rail_recipes %}
+  <li>
+    <a class="railrow{% if current_id == item.id %} is-current{% endif %}"
+       href="/recipes/{{ item.id }}"{% if current_id == item.id %} aria-current="true"{% endif %}>
+      <span class="dot dot--{{ plant_slug(item.plant_source) }}" aria-hidden="true"></span>
+      <span class="railrow-main">
+        <span class="railrow-name">{{ item.name }}</span>
+        <span class="railrow-meta">{{ item.plant_source }} · {{ item.mordant_ratio_pct|number(0) }}% mordant</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="pane-empty">No recipes on the shelf yet. <a href="/recipes/new">Add the first one</a>.</p>
+{% endif %}
+
+<p class="panefoot">
+  <a class="linklink" href="/recipes">Full library <span class="linklink-icon">{{ icon('arrow-right', 14) }}</span></a>
+</p>

@@ -1,0 +1,26 @@
+{# Minimal shell for error pages: brand, one card, nothing else. #}
+{% from "partials/icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dyehouse{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="authbody">
+  <div class="errorshell">
+    <a class="brand" href="{{ '/dashboard' if user else '/login' }}">
+      <span class="brand-mark" aria-hidden="true">{{ icon('leaf', 22) }}</span>
+      <span class="brand-text">
+        <span class="brand-name">Dyehouse</span>
+        <span class="brand-sub">plant dye records</span>
+      </span>
+    </a>
+    <main id="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

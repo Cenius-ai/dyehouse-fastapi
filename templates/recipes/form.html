@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "partials/field.html" import error, aria, hint %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ 'Edit recipe' if recipe else 'New recipe' }} · Dyehouse{% endblock %}
+{% block list_label %}My recipes{% endblock %}
+{% block listpane %}{% include "partials/recipe_rail.html" %}{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">
+      <a href="/recipes">Library</a>
+      {%- if recipe %} / <a href="/recipes/{{ recipe.id }}">{{ recipe.name }}</a>{% endif %} / {{ 'Edit' if recipe else 'New' }}
+    </p>
+    <h1>{{ 'Edit “' ~ recipe.name ~ '”' if recipe else 'New dye recipe' }}</h1>
+    <p class="pagehead-sub">
+      What you write here is what makes the next batch repeat. Only the mordant ratio and the fibre
+      weight are needed for the calculator; the rest is your own record.
+    </p>
+  </div>
+</header>
+
+{% if errors.get('form') %}
+<p class="banner banner--error" role="alert">{{ errors.form }}</p>
+{% endif %}
+
+<form method="post"
+      action="{{ ('/recipes/' ~ recipe.id ~ '/edit') if recipe else '/recipes' }}"
+      class="form form--wide"
+      data-busy="{{ 'Saving changes…' if recipe else 'Adding recipe…' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <fieldset class="fieldset">
+    <legend>Fibre and plant</legend>
+    <div class="grid2">
+      <div class="field field--span2">
+        <label for="name">Recipe name</label>
+        {{ hint('name', 'Something you will recognise later, for example “Madder root on alum wool”.') }}
+        <input id="name" name="name" type="text" value="{{ values.name }}" maxlength="160"
+               required {{ aria(errors, 'name', hint=true) }}>
+        {{ error(errors, 'name') }}
+      </div>
+
+      <div class="field">
+        <label for="plant_source">Plant source</label>
+        {{ hint('plant_source', 'The dye plant or insect the colour comes from.') }}
+        <select id="plant_source" name="plant_source" required {{ aria(errors, 'plant_source', hint=true) }}>
+          <option value="">Choose a plant source…</option>
+          {% for source in plant_sources %}
+          <option value="{{ source.name }}" {% if values.plant_source == source.name %}selected{% endif %}>
+            {{ source.name }} — {{ source.family }}
+          </option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'plant_source') }}
+      </div>
+
+      <div class="field">
+        <label for="fibre_type">Fibre type</label>
+        {{ hint('fibre_type', 'Protein fibres take dye differently from cellulose fibres.') }}
+        <select id="fibre_type" name="fibre_type" required {{ aria(errors, 'fibre_type', hint=true) }}>
+          {% for fibre in fibre_types %}
+          <option value="{{ fibre }}" {% if values.fibre_type == fibre %}selected{% endif %}>{{ fibre }}</option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'fibre_type') }}
+      </div>
+
+      <div class="field">
+        <label for="fibre_weight_g">Fibre weight (g)</label>
+        {{ hint('fibre_weight_g', 'Weigh the dry fibre before it goes into the bath.') }}
+        <input id="fibre_weight_g" name="fibre_weight_g" type="number" inputmode="decimal"
+               min="0" max="100000" step="0.1" value="{{ values.fibre_weight_g }}"
+               required {{ aria(errors, 'fibre_weight_g', hint=true) }}>
+        {{ error(errors, 'fibre_weight_g') }}
+      </div>
+
+      <div class="field">
+        <label for="mordant_type">Mordant</label>
+        {{ hint('mordant_type', 'Alum for most protein fibres; tannin first for cellulose.') }}
+        <select id="mordant_type" name="mordant_type" required {{ aria(errors, 'mordant_type', hint=true) }}>
+          {% for mordant in mordant_types %}
+          <option value="{{ mordant }}" {% if values.mordant_type == mordant %}selected{% endif %}>{{ mordant }}</option>
+          {% endfor %}
+        </select>
+        {{ error(errors, 'mordant_type') }}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend>Mordant maths</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="mordant_ratio_pct">Mordant ratio (% of fibre weight)</label>
+        {{ hint('mordant_ratio_pct', 'Alum on wool is usually 15–20%. Iron modifiers stay at 2–4%. Use 0 for a vat dye with no mordant.') }}
+        <input id="mordant_ratio_pct" name="mordant_ratio_pct" type="number" inputmode="decimal"
+               min="0" max="100" step="0.1" value="{{ values.mordant_ratio_pct }}"
+               required {{ aria(errors, 'mordant_ratio_pct', hint=true) }}>
+        {{ error(errors, 'mordant_ratio_pct') }}
+      </div>
+
+      <div class="field">
+        <label for="dye_time_min">Dyeing time (minutes)</label>
+        <input id="dye_time_min" name="dye_time_min" type="number" inputmode="numeric"
+               min="0" max="10000" step="1" value="{{ values.dye_time_min }}"
+               required {{ aria(errors, 'dye_time_min') }}>
+        {{ error(errors, 'dye_time_min') }}
+      </div>
+
+      <div class="field">
+        <label for="temperature_c">Bath temperature (°C)</label>
+        <input id="temperature_c" name="temperature_c" type="number" inputmode="numeric"
+               min="0" max="1200" step="1" value="{{ values.temperature_c }}"
+               required {{ aria(errors, 'temperature_c') }}>
+        {{ error(errors, 'temperature_c') }}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="fieldset">
+    <legend>The bath</legend>
+    <div class="field">
+      <label for="dye_method">Dye method</label>
+      {{ hint('dye_method', 'Number the steps. One step per line reads best.') }}
+      <textarea id="dye_method" name="dye_method" rows="7" maxlength="4000"
+                {{ aria(errors, 'dye_method', hint=true) }}>{{ values.dye_method }}</textarea>
+      {{ error(errors, 'dye_method') }}
+    </div>
+
+    <div class="field">
+      <label for="notes">Notes</label>
+      {{ hint('notes', 'Water hardness, what you would change next time, anything worth remembering.') }}
+      <textarea id="notes" name="notes" rows="4" maxlength="4000"
+                {{ aria(errors, 'notes', hint=true) }}>{{ values.notes }}</textarea>
+      {{ error(errors, 'notes') }}
+    </div>
+  </fieldset>
+
+  <div class="formactions">
+    <button type="submit" class="btn btn--primary">
+      {{ 'Save changes' if recipe else 'Add recipe' }}
+    </button>
+    <a class="btn btn--quiet" href="{{ ('/recipes/' ~ recipe.id) if recipe else '/recipes' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

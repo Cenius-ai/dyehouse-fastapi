@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ swatch.title }} · Dyehouse{% endblock %}
+{% block list_label %}My swatches{% endblock %}
+{% block listpane %}{% include "partials/swatch_rail.html" %}{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow"><a href="/swatches">Archive</a> / {{ swatch.title }}</p>
+    <h1>{{ swatch.title }}</h1>
+    <p class="pillrow">
+      {% if swatch.colour_family %}<span class="pill pill--accent">{{ swatch.colour_family }}</span>{% endif %}
+      {% if swatch.colour_name %}<span class="pill">{{ swatch.colour_name }}</span>{% endif %}
+      {% if swatch.dyed_on %}<span class="pill pill--muted">dyed {{ swatch.dyed_on|day }}</span>{% endif %}
+    </p>
+  </div>
+  <div class="pagehead-actions">
+    <a class="btn btn--secondary" href="/swatches/{{ swatch.id }}/edit">{{ icon('pencil', 16) }}<span>Edit swatch</span></a>
+    <a class="btn btn--quiet" href="/recipes/{{ swatch.recipe_id }}">{{ icon('recipe', 16) }}<span>Open recipe</span></a>
+  </div>
+</header>
+
+<div class="detailgrid">
+  <div class="detailmain">
+    <figure class="swatchfigure">
+      <img src="/uploads/{{ swatch.image_filename }}" alt="Dyed cloth: {{ swatch.title }}"
+           width="960" height="720" decoding="async">
+      <figcaption>
+        {{ swatch.colour_name or swatch.title }}
+        {%- if swatch.dyed_on %} · dyed {{ swatch.dyed_on|day }}{% endif %}
+        · {{ (swatch.image_bytes / 1024)|round(0)|int }} KB {{ swatch.image_content_type|replace('image/', '')|upper }}
+      </figcaption>
+    </figure>
+
+    <section class="card card--hang">
+      <h2 class="card-title">Swatch record</h2>
+      <dl class="deflist">
+        <div class="defrow">
+          <span class="defmark" aria-hidden="true">{{ icon('swatch') }}</span>
+          <dt>Colour</dt>
+          <dd>{{ swatch.colour_name or '—' }}{% if swatch.colour_family %} <span class="muted">· {{ swatch.colour_family }} family</span>{% endif %}</dd>
+        </div>
+        <div class="defrow">
+          <span class="defmark" aria-hidden="true">{{ icon('calendar') }}</span>
+          <dt>Date dyed</dt>
+          <dd>{{ swatch.dyed_on|day }}</dd>
+        </div>
+        <div class="defrow">
+          <span class="defmark" aria-hidden="true">{{ icon('recipe') }}</span>
+          <dt>Recipe</dt>
+          <dd><a href="/recipes/{{ swatch.recipe_id }}">{{ swatch.recipe.name }}</a></dd>
+        </div>
+        <div class="defrow">
+          <span class="defmark" aria-hidden="true">{{ icon('leaf') }}</span>
+          <dt>Plant source</dt>
+          <dd>
+            {{ swatch.recipe.plant_source }}
+            <span class="muted">· {{ swatch.recipe.fibre_type|lower }} at
+              {{ swatch.recipe.mordant_ratio_pct|number(0) }}% mordant</span>
+          </dd>
+        </div>
+        <div class="defrow">
+          <span class="defmark" aria-hidden="true">{{ icon('clock') }}</span>
+          <dt>Filed</dt>
+          <dd>{{ swatch.created_at|stamp }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Notes</h2>
+      {% if swatch.notes %}
+      <p class="prose">{{ swatch.notes }}</p>
+      {% else %}
+      <p class="empty-line">No notes on this swatch. <a href="/swatches/{{ swatch.id }}/edit">Add one</a>.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="detailaside">
+    <section class="card card--hang">
+      <h2 class="card-title">Try the maths again</h2>
+      <p class="card-sub">This swatch came from {{ swatch.recipe.name }}.</p>
+      <ul class="hang hang--rows">
+        <li>
+          {{ icon('scales') }}
+          <span class="hang-body">
+            <strong>{{ swatch.recipe.mordant_ratio_pct|number(1) }}% mordant</strong>
+            <span>{{ swatch.recipe.mordant_type }}</span>
+          </span>
+        </li>
+        <li>
+          {{ icon('recipe') }}
+          <span class="hang-body">
+            <strong>{{ swatch.recipe.fibre_weight_g|number(0) }} g {{ swatch.recipe.fibre_type|lower }}</strong>
+            <span>{{ swatch.recipe.mordant_grams|number(1) }} g of mordant for that batch</span>
+          </span>
+        </li>
+        <li>
+          {{ icon('thermometer') }}
+          <span class="hang-body">
+            <strong>{{ swatch.recipe.temperature_c }} °C for {{ swatch.recipe.dye_time_min|minutes }}</strong>
+            <span>as recorded on the recipe</span>
+          </span>
+        </li>
+      </ul>
+      <a class="btn btn--secondary btn--block" href="/recipes/{{ swatch.recipe_id }}">Open the recipe</a>
+    </section>
+
+    <details class="danger">
+      <summary class="btn btn--danger-outline">{{ icon('trash', 16) }}<span>Delete swatch</span></summary>
+      <div class="dangerbody">
+        <p>
+          Deleting <strong>{{ swatch.title }}</strong> removes the record and its photo file from
+          this machine. The recipe it came from stays. This cannot be undone.
+        </p>
+        <form method="post" action="/swatches/{{ swatch.id }}/delete" data-busy="Deleting…">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn--danger">Yes, delete this swatch</button>
+        </form>
+      </div>
+    </details>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Colour archive · Dyehouse{% endblock %}
+{% block list_label %}My swatches{% endblock %}
+{% block listpane %}{% include "partials/swatch_rail.html" %}{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">Dyehouse / Archive</p>
+    <h1>Colour archive</h1>
+    <p class="pagehead-sub">
+      {{ total }} swatch{{ '' if total == 1 else 'es' }}{% if family_filter %} · {{ family_filter }}{% endif %}
+      {%- if total > swatches|length %} · showing the first {{ swatches|length }}{% endif %}
+    </p>
+  </div>
+  <div class="pagehead-actions">
+    <a class="btn btn--primary" href="/swatches/new">{{ icon('camera', 16) }}<span>Upload swatch</span></a>
+  </div>
+</header>
+
+<form class="toolbar" method="get" action="/swatches">
+  <div class="toolbar-field">
+    <label for="family">Colour family</label>
+    <select id="family" name="family">
+      <option value="">All colour families</option>
+      {% for family in colour_families %}
+      <option value="{{ family }}" {% if family_filter == family %}selected{% endif %}>{{ family }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="toolbar-field">
+    <label for="sort">Sort</label>
+    <select id="sort" name="sort">
+      {% for key, label in swatch_sorts.items() %}
+      <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn--secondary" type="submit">{{ icon('filter', 16) }}<span>Apply</span></button>
+  {% if family_filter %}<a class="btn btn--link" href="/swatches">Clear filter</a>{% endif %}
+</form>
+
+{% if swatches %}
+<ul class="swatchgrid">
+  {% for item in swatches %}
+  <li>
+    <figure class="swatchcard">
+      <a class="swatchcard-photo" href="/swatches/{{ item.id }}">
+        <img src="/uploads/{{ item.image_filename }}" alt="Dyed cloth: {{ item.title }}"
+             width="480" height="360" loading="lazy" decoding="async">
+      </a>
+      <figcaption>
+        <a class="swatchcard-title" href="/swatches/{{ item.id }}">{{ item.title }}</a>
+        <span class="swatchcard-meta">
+          {{ item.colour_name }}{% if item.colour_family %} · <span class="pill pill--muted">{{ item.colour_family }}</span>{% endif %}
+        </span>
+        <span class="swatchcard-meta">
+          from <a href="/recipes/{{ item.recipe_id }}">{{ item.recipe.name }}</a>
+          {%- if item.dyed_on %} · dyed {{ item.dyed_on|day }}{% endif %}
+        </span>
+      </figcaption>
+    </figure>
+  </li>
+  {% endfor %}
+</ul>
+{% elif family_filter %}
+<section class="empty state-card">
+  <h2>No swatches in that colour family</h2>
+  <p>Your archive holds {{ total }} swatch{{ '' if total == 1 else 'es' }}, none of them
+    {{ family_filter }}. Clear the filter to see them all.</p>
+  <div class="empty-actions">
+    <a class="btn btn--quiet" href="/swatches">Clear filter</a>
+    <a class="btn btn--primary" href="/swatches/new">Upload a swatch</a>
+  </div>
+</section>
+{% elif not recipe_count %}
+<section class="empty state-card">
+  <h2>Swatches hang off a recipe</h2>
+  <p>Record the recipe you dyed with first, then file the photo against it.</p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="/recipes/new">Add a dye recipe</a>
+  </div>
+</section>
+{% else %}
+<section class="empty state-card">
+  <h2>No swatches yet</h2>
+  <p>Photograph the dyed cloth against a neutral background and file it here with its colour
+    family, so the archive becomes a colour record you can search by eye.</p>
+  <div class="empty-actions">
+    <a class="btn btn--primary" href="/swatches/new">Upload your first swatch</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

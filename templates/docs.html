@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Routes · Dyehouse{% endblock %}
+{% block list_label %}Route groups{% endblock %}
+
+{% block listpane %}
+<div class="panehead">
+  <h2 class="panehead-title">Route groups</h2>
+  <span class="panehead-count">{{ groups|length }}</span>
+</div>
+<ul class="raillist">
+  {% for group in groups %}
+  <li>
+    <a class="railrow" href="#group-{{ group.slug }}">
+      <span class="railrow-main">
+        <span class="railrow-name">{{ group.name }}</span>
+        <span class="railrow-meta">{{ group.endpoints|length }} route{{ '' if group.endpoints|length == 1 else 's' }}</span>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block content %}
+<header class="pagehead">
+  <div class="pagehead-main">
+    <p class="eyebrow">Dyehouse / Routes</p>
+    <h1>Every route in this app</h1>
+    <p class="pagehead-sub">
+      Dyehouse is server-rendered: each route below answers with an HTML page, and every
+      state-changing form POSTs and is answered with a 303 redirect. GET routes are linked so you
+      can open them directly; POST routes are listed as documentation because they need a form
+      submission and a CSRF token.
+    </p>
+  </div>
+  <div class="pagehead-actions">
+    <a class="btn btn--secondary" href="/openapi.json">OpenAPI schema</a>
+    <a class="btn btn--quiet" href="{{ '/dashboard' if user else '/login' }}">
+      {{ 'Dashboard' if user else 'Sign in' }}
+    </a>
+  </div>
+</header>
+
+{% for group in groups %}
+<section class="card card--hang" id="group-{{ group.slug }}">
+  <h2 class="card-title">{{ group.name }}</h2>
+  <ul class="hang hang--rows">
+    {% for endpoint in group.endpoints %}
+    <li>
+      {{ icon('arrow-right') }}
+      <span class="hang-body">
+        <span class="endpointline">
+          <span class="method method--{{ endpoint.method|lower }}">{{ endpoint.method }}</span>
+          {% if endpoint.method == 'GET' and not endpoint.has_path_param %}
+          <a href="{{ endpoint.path }}"><code>{{ endpoint.path }}</code></a>
+          {% else %}
+          <code>{{ endpoint.path }}</code>
+          {% endif %}
+        </span>
+        <span>{{ endpoint.summary }}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2 class="card-title">Conventions</h2>
+  <ul class="hang hang--rows">
+    <li>
+      {{ icon('info') }}
+      <span class="hang-body">
+        <strong>Private routes</strong>
+        <span>Anything scoped to your library redirects to <code>/login?next=&lt;path&gt;</code> when you are not signed in.</span>
+      </span>
+    </li>
+    <li>
+      {{ icon('info') }}
+      <span class="hang-body">
+        <strong>Missing records</strong>
+        <span>A recipe, swatch or photo that does not exist — or belongs to another account — is a 404, so ids cannot be probed.</span>
+      </span>
+    </li>
+    <li>
+      {{ icon('info') }}
+      <span class="hang-body">
+        <strong>CSRF</strong>
+        <span>Every POST carries a session-bound token; a missing or stale token answers 400 and writes nothing.</span>
+      </span>
+    </li>
+  </ul>
+</section>
+{% endblock %}

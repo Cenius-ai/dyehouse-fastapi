@@ -1,0 +1,22 @@
+{# Small form helpers shared by every form on the site. #}
+{% macro error(errors, name) -%}
+{% if errors.get(name) %}<p class="field-error" id="{{ name }}-error" role="alert">
+  <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/>
+  </svg>
+  <span>{{ errors[name] }}</span>
+</p>{% endif %}
+{%- endmacro %}
+
+{% macro aria(errors, name, hint=false) -%}
+{%- set ids = [] -%}
+{%- if hint %}{% set _ = ids.append(name ~ '-hint') %}{% endif -%}
+{%- if errors.get(name) %}{% set _ = ids.append(name ~ '-error') %}{% endif -%}
+{%- if errors.get(name) %} aria-invalid="true"{% endif -%}
+{%- if ids %} aria-describedby="{{ ids|join(' ') }}"{% endif -%}
+{%- endmacro %}
+
+{% macro hint(name, body) -%}
+<p class="field-hint" id="{{ name }}-hint">{{ body }}</p>
+{%- endmacro %}
